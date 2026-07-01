@@ -1,10 +1,28 @@
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
 
+// Store token in localStorage instead of relying on cross-domain cookies
+const TOKEN_KEY = "futureme_token";
+
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+export function setToken(token) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
 async function request(path, { method = "GET", body } = {}) {
+  const token = getToken();
+  const headers = {};
+  if (body) headers["Content-Type"] = "application/json";
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
   const res = await fetch(`${API_BASE}${path}`, {
     method,
-    credentials: "include", // sends/receives the httpOnly auth cookie
-    headers: body ? { "Content-Type": "application/json" } : undefined,
+    credentials: "include",
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
 
@@ -47,44 +65,34 @@ export const api = {
   generateRoadmap: (goalId) => request(`/api/goals/${goalId}/roadmap/generate`, { method: "POST" }),
   toggleRoadmapTask: (taskId) => request(`/api/roadmap-tasks/${taskId}/toggle`, { method: "POST" }),
 
-  // Phase 9: Mood
   logMood: (payload) => request("/api/mood", { method: "POST", body: payload }),
   getMood: () => request("/api/mood"),
 
-  // Phase 8: Weekly Reflection
   getReflections: () => request("/api/reflections"),
   saveReflection: (payload) => request("/api/reflections", { method: "POST", body: payload }),
 
-  // Phase 10: Future Score
   getFutureScore: () => request("/api/future-score"),
   computeFutureScore: () => request("/api/future-score/compute", { method: "POST" }),
 
-  // Phase 11: Analytics
   getAnalytics: () => request("/api/analytics"),
 
-  // Phase 12: AI Journal
   getJournal: () => request("/api/journal"),
   addJournalEntry: (payload) => request("/api/journal", { method: "POST", body: payload }),
   generateJournalSummary: () => request("/api/journal/summary", { method: "POST" }),
 
-  // Phase 13: Vision Board
   getVisionItems: () => request("/api/vision"),
   addVisionItem: (payload) => request("/api/vision", { method: "POST", body: payload }),
   deleteVisionItem: (id) => request(`/api/vision/${id}`, { method: "DELETE" }),
 
-  // Phase 14: AI Career Coach
   getCareerAdvice: (payload) => request("/api/career-coach", { method: "POST", body: payload }),
 
-  // Phase 15: Achievements
   getAchievements: () => request("/api/achievements"),
   checkAchievements: () => request("/api/achievements/check", { method: "POST" }),
 
-  // Phase 16: Notifications
   getNotifications: () => request("/api/notifications"),
   markNotificationRead: (id) => request(`/api/notifications/${id}/read`, { method: "POST" }),
   markAllNotificationsRead: () => request("/api/notifications/read-all", { method: "POST" }),
 
-  // Phase 18: Settings
   getSettings: () => request("/api/settings"),
   updateProfile: (payload) => request("/api/settings/profile", { method: "PATCH", body: payload }),
   updatePreferences: (payload) => request("/api/settings/preferences", { method: "PATCH", body: payload }),

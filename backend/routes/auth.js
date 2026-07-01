@@ -60,7 +60,7 @@ router.post("/register", authLimiter, async (req, res) => {
     const token = signToken({ id: user.id, email: user.email });
     res.cookie("token", token, COOKIE_OPTIONS);
 
-    res.status(201).json({ success: true, user: publicUser(user) });
+    res.status(201).json({ success: true, user: publicUser(user), token });
   } catch (err) {
     console.error("Register error:", err);
     res.status(500).json({ success: false, error: "Could not create account. Please try again." });
@@ -92,7 +92,7 @@ router.post("/login", authLimiter, async (req, res) => {
     const token = signToken({ id: user.id, email: user.email });
     res.cookie("token", token, COOKIE_OPTIONS);
 
-    res.json({ success: true, user: publicUser(user) });
+    res.json({ success: true, user: publicUser(user), token });
   } catch (err) {
     console.error("Login error:", err);
     res.status(500).json({ success: false, error: "Could not log in. Please try again." });
